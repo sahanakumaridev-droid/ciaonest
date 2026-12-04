@@ -1,0 +1,225 @@
+CIAONEST — AI FEATURE & WEBSITE IMPROVEMENT
+THESE ARE THE REQUIREMENTS
+(From: CiaoNest — AI Feature & Website Improvement Requirements.pdf)
+
+Project: CiaoNest — AI-Powered Student Housing Platform
+
+
+==================================================
+A. GOAL
+==================================================
+1. Add practical AI that solves real problems for students and landlords.
+2. Do not add AI only for marketing.
+3. Every AI feature must:
+   - Reduce user effort
+   - Improve search and discovery
+   - Help students decide housing better
+   - Make landlord listing creation easier
+   - Improve listing quality
+   - Personalize recommendations
+   - Help admins manage the platform
+   - Feel like a modern AI-first product
+4. AI must feel built into the website, not like a separate chatbot.
+
+
+==================================================
+B. STUDENT FLOW REQUIREMENTS
+==================================================
+
+1. AI Natural-Language Search (MUST HAVE)
+   - Student can search in English, Urdu, and Roman Urdu / Roman English.
+   - Example: "Mujhe ek room chahiye UCP ke paas, budget 20 hazar hai aur mujhe girls hostel chahiye jahan wifi aur khana bhi ho."
+   - AI converts this into structured filters (university, gender, budget, room type, Wi-Fi, food, etc.).
+   - Then search the real CiaoNest database.
+   - Do not invent information the student did not give.
+   - If something important is unclear, ask one short follow-up (example: private or shared room?).
+
+2. AI No-Exact-Match Assistant (MUST HAVE)
+   - Never show only "No results found."
+   - Example search: Female hostel near UCP, budget Rs. 18,000, private room, Wi-Fi, meals, within 2 km.
+   - If no exact match, show: "We couldn't find an exact match." Then: "AI found these alternatives for you" with cards like 92% / 81% / 72% and bullet reasons (meets budget, slightly above budget, shared vs private, distance, meals).
+   - Score using: budget, location, distance, university, room type, gender, amenities, meals, furnishing, availability, other stated preferences.
+   - Bands: 90–100% Excellent, 80–89% Strong, 70–79% Good Alternative, 50–69% Similar Option.
+   - Always explain why that % (example: "82% match because the property meets your room, location and Wi-Fi requirements but is Rs. 2,000 above your budget.").
+   - Scoring must use clearly defined matching criteria. Do not show misleading percentages.
+
+3. AI Listing Comparison (MUST HAVE)
+   - Student selects Compare, then 2 or 3 properties.
+   - Show table: price, location, distance from university, room type, facilities, food, Wi-Fi, security, furnishing, availability, other key attributes.
+   - Then give an AI recommendation (example: "Based on your requirements, Hostel B is the strongest overall choice. It is slightly more expensive, but it is closer to your university and offers better facilities.").
+   - Student can tell AI what matters most (example: "I care more about price and distance than food."). The AI must use that preference.
+
+4. AI Location Intelligence (MUST HAVE)
+   - Do not only show "Distance: 2.4 km".
+   - Show useful location info: distance to university, nearby universities, transport, markets, food, hospitals, essential services, travel time if reliable.
+   - Example block: "Why this location is useful — This property is approximately 1.2 km from UCP and is located near several student-oriented services."
+   - Use real map/location data.
+   - Do not make unsupported safety claims.
+
+5. AI Review Summarizer (MUST HAVE)
+   - Summarize real reviews: what students like (example: clean rooms, good location, helpful management, reliable Wi-Fi), common concerns (example: food varies, limited parking, noise), overall sentiment (example: Positive).
+   - Student can ask: "What are the biggest complaints?" or "What do students like most?"
+   - Summarize actual reviews only. Do not invent claims.
+   - Only when there are enough reviews.
+
+6. AI Smart Recommendations (MUST HAVE)
+   - Recommend listings from: previous searches, viewed, saved, comparisons, budget, location, room, amenities, university, stated preferences.
+   - Section example: "Recommended for You" because they match the type of properties the student has been viewing.
+   - Each recommendation should have a short reason (example: similar price, room type and distance to saved listings).
+   - Do not recommend only by popularity.
+
+7. Student landing / AI search box (MUST HAVE)
+   - Hero idea: "Find Your Perfect Student Home — With AI"
+   - Supporting text: Search thousands of student housing options, compare your favorites and get personalized recommendations based on your needs and budget.
+   - Hero focus: student housing discovery, AI-powered search, personalized recommendations, trusted listings.
+   - Primary CTA: Find My Home
+   - Secondary CTA: List Your Property
+   - AI search must be visually prominent.
+   - Placeholders: "Tell us what you're looking for…" and "Mujhe UCP ke paas 20,000 ke andar girls hostel chahiye…" then "Search with AI".
+
+8. Student AI rules
+   - Every recommendation must explain why.
+   - Must work well on mobile.
+   - Fast. Not a separate chatbot on every screen.
+
+
+==================================================
+C. LANDLORD FLOW REQUIREMENTS
+==================================================
+
+1. AI Listing Creator (MUST HAVE)
+   - Button: "Create Listing with AI"
+   - Landlord gives: raw property info, price, location, contact, basic facilities, photos, optional video, extra notes.
+   - Example raw input: "Girls hostel near UCP. 18k monthly. AC rooms. Food available. Wifi. Generator. Security guard. Five minutes from university."
+   - AI generates: title, professional description, short description, amenities, highlights, SEO title, meta description, keywords, image alt text, FAQs, social caption, WhatsApp promo message.
+   - Example title: "Girls Hostel Near UCP — Furnished Rooms, Wi-Fi & Meals"
+   - Landlord must review and edit before publishing.
+   - CRITICAL: AI must not fabricate amenities, facilities, prices, locations, or claims. Only structure and improve what the landlord provided.
+
+2. AI Image Enhancer (MUST HAVE)
+   - Improve brightness, exposure, sharpness, straighten, presentation, resize, compress.
+   - Generate SEO-friendly image names and alt text. Categorize images if possible.
+   - Example: IMG_2381.jpg → furnished-student-hostel-room-ucp-lahore.jpg / alt: "Furnished student hostel room near UCP Lahore"
+   - MUST NOT: add fake furniture, add fake facilities, change room structure, make unrealistic looks, hide defects in a misleading way.
+   - Purpose: presentation, not fake the property.
+
+3. AI Landlord Assistant (MUST HAVE)
+   - Inside landlord dashboard.
+   - Help with: creating listings, improving descriptions, SEO, FAQs, promo content, incomplete listings, answering common listing-related questions, missing information, preparing replies to student inquiries.
+   - Example: "Your listing is missing room size, availability date and electricity information."
+   - This is a listing/platform assistant, not a general chatbot.
+
+4. AI Listing Quality Score (MUST HAVE)
+   - Score out of 100 (example 87/100).
+   - Completed example: property name, price, location, contact, amenities, photos, description.
+   - Needs improvement example: room dimensions missing, availability date missing, only 3 photos uploaded.
+   - "Improve with AI" gives specific suggestions.
+
+5. Landlord control
+   - Landlord always stays in control. Edit AI content before it goes live.
+
+
+==================================================
+D. ADMIN FLOW REQUIREMENTS
+==================================================
+
+1. AI Duplicate Detection — ADMIN ONLY (MUST HAVE)
+   - Students and landlords must NOT see internal duplicate/fraud scores.
+   - Flag: duplicate listings, same property uploaded twice, similar images, similar descriptions, conflicting info, suspicious patterns.
+   - Show similarity % and reasons (example 91%: similar images, same location, similar description, same contact).
+   - Admin actions: Review, Approve, Merge, Reject, Ignore.
+   - AI only FLAGS. Do not auto-delete or auto-ban.
+
+2. AI Admin Intelligence Dashboard (MUST HAVE)
+   - Overview from real data (example Today: New Listings 42, New Students 86, New Inquiries 31, Listings Requiring Review 7).
+   - Alerts example: 5 incomplete listings, 3 potential duplicates, 8 landlords not responding to recent inquiries.
+   - Insights from actual CiaoNest data (example: complete listings with better photos get more engagement).
+
+3. Admin can ask questions (MUST HAVE)
+   - "Which listings are performing best?"
+   - "Which listings need attention?"
+   - "How many new listings were added this week?"
+   - "Which cities have the highest demand?"
+   - "What are students searching for most?"
+   - Answers must come from real database/analytics, not made-up numbers.
+
+4. Listing quality monitoring + operational alerts (MUST HAVE)
+   - Admin sees quality issues and what needs attention across the platform.
+
+
+==================================================
+E. WEBSITE / DESIGN REQUIREMENTS (ALL APPS)
+==================================================
+1. Improve color scheme: trust, technology, safety, professional, modern student lifestyle. Not too corporate, not too colorful. Clean and modern.
+2. Improve typography: modern, readable, professional, mobile-friendly. Clear H1 / H2 / H3 / body / buttons. Prefer one font family with multiple weights.
+3. Redesign landing page so it immediately says: find the right student housing with AI.
+4. AI-first hero section with prominent search.
+5. Overall frontend polish and consistency (student + landlord + admin).
+6. Mobile-first for all AI features.
+
+
+==================================================
+F. AI RULES (MUST FOLLOW)
+==================================================
+1. AI must explain itself (always say why).
+2. AI must use real data. No fictional properties.
+3. AI must not override verified database facts (price, availability, etc. come from DB, not from the AI making up numbers).
+4. User stays in control (especially landlords before publish).
+5. AI should be fast. No long unnecessary answers.
+6. AI should feel integrated, not a chatbot bolted on.
+7. Mobile-first.
+
+
+==================================================
+G. TECHNICAL RULE
+==================================================
+- Keep normal app logic for: database, login, filters, availability, prices, accounts, permissions, verification, maps, admin controls.
+- Use AI only for: natural-language understanding, recommendation reasoning, semantic search, listing generation, review summarization, image enhancement, listing quality analysis, duplicate detection, personalized recommendations, admin insights.
+- Example: if rent is Rs. 20,000, that number comes from the database, never from the AI guessing.
+
+
+==================================================
+H. WHO CAN USE WHICH AI
+==================================================
+STUDENT: search, no-match assistant, comparison, location intelligence, review summary, smart recommendations, explanations.
+LANDLORD: listing creator, image enhancement, quality score, landlord assistant, SEO/content, improvement suggestions.
+ADMIN: duplicate detection, suspicious listing flags, platform insights, analytics assistant, quality monitoring, operational alerts.
+
+
+==================================================
+I. NOT REQUIRED IN THIS PHASE (DO NOT BUILD)
+==================================================
+1. AI Budget Advisor (do not estimate transport/food/other living costs).
+2. AI Pricing Assistant (do not say if a listing is overpriced or underpriced). Pricing intelligence can be a future phase.
+
+
+==================================================
+J. SUCCESS LOOKS LIKE
+==================================================
+1. Student says: "Mujhe Lahore mein UCP ke paas 20 hazar tak girls hostel chahiye, private room ho, wifi aur khana bhi ho."
+   CiaoNest understands, searches real listings, ranks them, explains matches, and shows alternatives if no exact match.
+2. Student picks 2–3 properties and asks "Which one is best for me?" and gets a clear, data-backed answer.
+3. Landlord uploads raw info + photos and gets a professional, structured, SEO-ready listing to edit and publish.
+4. Admin opens dashboard and immediately sees what is happening, what needs attention, and what the data says.
+
+
+==================================================
+K. MUST-BUILD LIST (FINAL)
+==================================================
+1. AI No-Exact-Match Assistant
+2. AI Listing Comparison
+3. AI Natural-Language Search
+4. AI Location Intelligence
+5. AI Review Summarizer
+6. AI Listing Creator for Landlords
+7. AI Image Enhancer
+8. AI Landlord Assistant
+9. AI Listing Quality Score
+10. AI Duplicate Detection (Admin only)
+11. AI Smart Recommendations
+12. AI Admin Intelligence Dashboard
+13. New/improved color scheme
+14. New typography/font system
+15. Landing page redesign
+16. AI-first hero section
+17. Improved overall frontend polish

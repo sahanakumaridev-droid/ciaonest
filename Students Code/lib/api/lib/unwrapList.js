@@ -1,0 +1,17 @@
+import ResponseTraits from '../../traits/response.traits.js';
+
+export function unwrapList(body) {
+  if (
+    body &&
+    typeof body === 'object' &&
+    body.success === true &&
+    Array.isArray(body.data) &&
+    !body.meta
+  ) {
+    return { items: body.data, meta: null };
+  }
+  const paginated = ResponseTraits.unwrapPaginated(body);
+  return { items: paginated.items, meta: paginated.meta };
+}
+
+export default unwrapList;

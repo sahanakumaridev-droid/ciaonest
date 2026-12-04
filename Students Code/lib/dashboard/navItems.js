@@ -1,0 +1,65 @@
+import {
+  LayoutDashboard,
+  Heart,
+  MessageCircle,
+  CalendarCheck,
+  Gift,
+  Star,
+  Briefcase,
+  Sparkles,
+  LifeBuoy,
+  User,
+  Settings,
+} from "lucide-react";
+
+export const DASHBOARD_NAV = [
+  {
+    href: "/dashboard",
+    label: "Overview",
+    mobileLabel: "Home",
+    icon: LayoutDashboard,
+    exact: true,
+  },
+  { href: "/dashboard/saved", label: "Saved", mobileLabel: "Saved", icon: Heart },
+  {
+    href: "/dashboard/messages",
+    label: "Messages",
+    mobileLabel: "Chat",
+    icon: MessageCircle,
+    badgeKey: "messages",
+  },
+  {
+    href: "/dashboard/bookings",
+    label: "Bookings",
+    mobileLabel: "Bookings",
+    icon: CalendarCheck,
+    badgeKey: "bookings",
+  },
+  {
+    href: "/dashboard/referrals",
+    label: "Referrals",
+    mobileLabel: "Referrals",
+    icon: Gift,
+  },
+  { href: "/dashboard/reviews", label: "Reviews", mobileLabel: "Reviews", icon: Star },
+  {
+    href: "/dashboard/opportunities",
+    label: "Opportunities",
+    mobileLabel: "Opportunities",
+    icon: Sparkles,
+  },
+  { href: "/dashboard/jobs", label: "Careers", mobileLabel: "Careers", icon: Briefcase },
+  {
+    href: "/dashboard/support",
+    label: "Support",
+    mobileLabel: "Support",
+    icon: LifeBuoy,
+  },
+  { href: "/dashboard/profile", label: "Profile", mobileLabel: "Profile", icon: User },
+  {
+    href: "/dashboard/settings",
+    label: "Settings",
+    mobileLabel: "Settings",
+    icon: Settings,
+  },
+];

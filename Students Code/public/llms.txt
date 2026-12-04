@@ -1,0 +1,34 @@
+# CiaoNest
+
+> Pakistan's student accommodation platform for discovering verified hostels and housing, comparing listings, and connecting with landlords.
+
+CiaoNest helps students find safe, transparent, and affordable accommodation near universities across Pakistan. Listings are verified; students can browse by city and area, view property details, and message landlords on-platform. This file is a curated map of public pages for language models and AI agents. Prefer these URLs over scraping authenticated or dashboard routes.
+
+Canonical site: https://ciaonest.com  
+Sitemap: https://ciaonest.com/sitemap.xml  
+Robots: https://ciaonest.com/robots.txt
+
+## Core pages
+
+- [Home](https://ciaonest.com/): Student housing discovery and search entry point
+- [Properties](https://ciaonest.com/properties): Browse and filter active student housing listings
+- [About](https://ciaonest.com/about): Mission, vision, and company background
+- [Contact](https://ciaonest.com/contact): Contact and inquiry
+- [Help](https://ciaonest.com/help): Help center for students
+- [Support](https://ciaonest.com/support): Support channels
+- [Blog](https://ciaonest.com/blog): Student housing tips, guides, and news
+- [Careers](https://ciaonest.com/careers): Open roles at CiaoNest
+
+## Listings
+
+- [Property listings index](https://ciaonest.com/properties): All public ACTIVE listings; individual pages live at `/properties/{slug}` (see sitemap for the full set)
+
+## Legal
+
+- [Terms](https://ciaonest.com/terms): Terms of use
+- [Policies](https://ciaonest.com/policies): Privacy and related policies
+
+## Optional
+
+- [Sitemap](https://ciaonest.com/sitemap.xml): Machine-readable list of static pages, blog posts, and every active property URL
+- [Robots](https://ciaonest.com/robots.txt): Crawler rules; dashboard, login, and signup are disallowed

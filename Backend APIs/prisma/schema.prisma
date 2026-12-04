@@ -1,0 +1,1277 @@
+// CiaoNest Pakistan — Prisma schema (MySQL)
+// Primary keys: Int @id @default(autoincrement())
+// Maps to: student (Next.js), admin (Vite), landlord (Vite) frontends + PRD v2.0
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ENUMS
+// ═══════════════════════════════════════════════════════════════════════════
+
+enum UserRole {
+  STUDENT
+  LANDLORD
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED
+  DELETED
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  REJECTED
+  ARCHIVED
+  FEATURED
+  REPORTED
+}
+
+enum PropertyType {
+  HOSTEL
+  SHARED_ROOM
+  PRIVATE_ROOM
+  APARTMENT
+  PORTION
+  STUDIO
+  HOUSE
+  ROOM
+}
+
+enum GenderType {
+  MALE
+  FEMALE
+  MIXED
+}
+
+enum OccupancyStatus {
+  AVAILABLE
+  ALMOST_FULL
+  FULLY_OCCUPIED
+}
+
+enum LandlordVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum CnicDocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LeadChannel {
+  MESSAGE
+  WHATSAPP
+  PHONE
+  SAVE
+  VIEW
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum BookingStatus {
+  INQUIRY_SENT
+  VIEWING_SCHEDULED
+  VIEWING_COMPLETED
+  BOOKED
+  CANCELLED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ComplaintType {
+  PROPERTY
+  LANDLORD
+  LISTING
+  PLATFORM
+  PAYMENT
+  SAFETY
+}
+
+enum ComplaintStatus {
+  PENDING
+  UNDER_REVIEW
+  AWAITING_RESPONSE
+  RESOLVED
+  REJECTED
+}
+
+enum ComplaintPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum JobStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  CLOSED
+}
+
+enum JobType {
+  INTERNSHIP
+  PART_TIME
+  FULL_TIME
+  CONTRACT_BASE
+  SCHOLARSHIP
+  CAMPUS_JOB
+}
+
+enum ApplicationStatus {
+  NEW
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+enum CouponType {
+  FLAT
+  PERCENTAGE
+  UNIVERSITY
+}
+
+enum CouponStatus {
+  ACTIVE
+  EXPIRED
+  DISABLED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  AUDIO
+}
+
+enum Amenity {
+  WIFI
+  LAUNDRY
+  MESS
+  AC
+  PARKING
+  GENERATOR
+  SECURITY
+  STUDY_AREA
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AUTH & USERS
+// ═══════════════════════════════════════════════════════════════════════════
+
+model User {
+  id            Int     @id @default(autoincrement())
+  email         String?    @unique
+  passwordHash  String
+  role          UserRole
+  status        UserStatus @default(PENDING)
+  emailVerified Boolean    @default(false)
+  displayName   String?
+  notificationPrefs Json?
+  lastLoginAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  studentProfile  StudentProfile?
+  landlordProfile LandlordProfile?
+  refreshTokens   RefreshToken[]
+
+  // Relations by role
+  propertiesOwned    Property[]           @relation("LandlordProperties")
+  savedProperties    SavedProperty[]
+  leadsAsStudent     PropertyLead[]       @relation("StudentLeads")
+  messageThreads     MessageThreadParticipant[]
+  messagesSent       Message[]            @relation("MessageSender")
+  bookings           Booking[]
+  reviewsWritten     Review[]
+  complaintsFiled    Complaint[]          @relation("ComplaintComplainant")
+  complaintsAgainst  Complaint[]          @relation("ComplaintLandlord")
+  jobApplications         JobApplication[]
+  savedOpportunities      SavedOpportunity[]
+  opportunitySubmissions  OpportunitySubmission[]
+  couponRedemptions       CouponRedemption[]
+  notifications      Notification[]
+  activityLogs       ActivityLog[]
+  referralsMade      Referral[]           @relation("Referrer")
+  referralsReceived  Referral?            @relation("ReferredUser")
+  landlordLedger           LandlordLedger?           @relation("LandlordLedgerAccount")
+  landlordLedgersCreated   LandlordLedger[]          @relation("LandlordLedgerCreatedBy")
+  ledgerPaymentsRecorded   LandlordLedgerPayment[]   @relation("LedgerPaymentRecordedBy")
+  ledgerProofsSubmitted    LandlordLedgerPaymentProof[] @relation("LedgerProofSubmittedBy")
+  ledgerProofsReviewed     LandlordLedgerPaymentProof[] @relation("LedgerProofReviewedBy")
+
+  @@index([role, status])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int   @id @default(autoincrement())
+  userId    Int
+  tokenHash String   @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STUDENT
+// ═══════════════════════════════════════════════════════════════════════════
+
+model StudentProfile {
+  id                Int   @id @default(autoincrement())
+  userId            Int   @unique
+  fullName          String
+  phone             String?  @unique
+  avatarUrl         String?
+  universityId      Int?
+  program           String?
+  yearOfStudy       String?
+  city              String?
+  preferredAreas    Json?    // string[]
+  budgetMin         Int?
+  budgetMax         Int?
+  genderPreference  GenderType?
+  referralCode      String   @unique
+  referralPoints     Int      @default(0)
+  notificationPrefs Json?    // { email, sms, messages, priceDrops }
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  university University? @relation(fields: [universityId], references: [id])
+
+  @@map("student_profiles")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LANDLORD
+// ═══════════════════════════════════════════════════════════════════════════
+
+model LandlordProfile {
+  id                 Int                     @id @default(autoincrement())
+  userId             Int                     @unique
+  fullName           String
+  phone              String?                    @unique
+  businessName       String?
+  avatarUrl          String?
+  city               String?
+  address            String?
+  cnicNumber         String?
+  cnicFrontUrl       String?
+  cnicBackUrl        String?
+  ownershipProofUrl  String?
+  cnicStatus         CnicDocumentStatus         @default(PENDING)
+  verificationStatus LandlordVerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  rejectionReason    String?
+  notificationPrefs  Json?
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([verificationStatus])
+  @@map("landlord_profiles")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// REFERENCE DATA
+// ═══════════════════════════════════════════════════════════════════════════
+
+model University {
+  id              Int      @id @default(autoincrement())
+  name            String
+  shortName       String?
+  cityId          Int?
+  slug            String   @unique
+  logoUrl         String?
+  thumbnailUrl    String?
+  accentColor     String?
+  accentColorAuto Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  isFeatured      Boolean  @default(false)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  city       City?              @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  properties Property[]
+  propertyUniversities PropertyUniversity[]
+  students   StudentProfile[]
+  jobs           Job[]
+  opportunities  StudentOpportunity[]
+  coupons        CouponUniversity[]
+  areas      AreaUniversity[]
+
+  @@index([cityId])
+  @@index([isActive, isFeatured])
+  @@map("universities")
+}
+
+model City {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  slug         String   @unique
+  phase        Int      @default(1) // 1 = launch, 2+ = expansion
+  isActive     Boolean  @default(true)
+  thumbnailUrl String?
+  description  String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  areas        Area[]
+  universities University[]
+
+  @@map("cities")
+}
+
+model Area {
+  id           Int      @id @default(autoincrement())
+  cityId       Int
+  name         String
+  slug         String
+  thumbnailUrl String?
+  description  String?
+  isActive     Boolean  @default(true)
+  isFeatured   Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  city         City             @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  universities AreaUniversity[]
+
+  @@unique([cityId, slug])
+  @@index([cityId, isActive])
+  @@index([isActive, isFeatured])
+  @@map("areas")
+}
+
+model AreaUniversity {
+  areaId       Int
+  universityId Int
+
+  area       Area       @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@id([areaId, universityId])
+  @@map("area_universities")
+}
+
+model HomeTestimonial {
+  id              Int      @id @default(autoincrement())
+  name            String
+  universityLabel String
+  body            String
+  rating          Int      @default(5) // 1-5
+  avatarInitials  String?
+  avatarUrl       String?
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+  @@map("home_testimonials")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROPERTIES / LISTINGS
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Property {
+  id                 Int          @id @default(autoincrement())
+  landlordId         Int
+  universityId       Int?
+  title              String
+  slug               String          @unique
+  description        String
+  propertyType       PropertyType
+  genderType         GenderType
+  city               String
+  area               String
+  address            String?
+  nearestUniversity  String?
+  distanceKm         Decimal?
+  monthlyRent        Decimal
+  securityDeposit    Decimal?
+  totalRooms         Int             @default(1)
+  availableRooms     Int             @default(1)
+  occupancyStatus    OccupancyStatus @default(AVAILABLE)
+  status             ListingStatus   @default(DRAFT)
+  isFeatured         Boolean         @default(false)
+  reportCount        Int             @default(0)
+  pendingReports     Json            @default("[]")
+  rejectionReason    String?
+  latitude           Decimal?
+  longitude          Decimal?
+  customAmenities    Json            @default("[]")
+  viewCount          Int             @default(0)
+  saveCount          Int             @default(0)
+  leadCount          Int             @default(0)
+  averageRating      Decimal?
+  reviewCount        Int             @default(0)
+  submittedAt        DateTime?
+  approvedAt         DateTime?
+  archivedAt         DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  landlord   User        @relation("LandlordProperties", fields: [landlordId], references: [id])
+  university University? @relation(fields: [universityId], references: [id])
+  universities PropertyUniversity[]
+
+  amenities    PropertyAmenity[]
+  media        PropertyMedia[]
+  savedBy      SavedProperty[]
+  leads        PropertyLead[]
+  threads      MessageThread[]
+  bookings     Booking[]
+  reviews      Review[]
+  complaints   Complaint[]
+  analytics    PropertyAnalyticsDaily[]
+
+  @@index([landlordId, status])
+  @@index([city, status])
+  @@index([status, isFeatured])
+  @@index([monthlyRent])
+  @@map("properties")
+}
+
+model PropertyUniversity {
+  propertyId   Int
+  universityId Int
+
+  property   Property   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, universityId])
+  @@index([universityId])
+  @@map("property_universities")
+}
+
+model PropertyAmenity {
+  propertyId Int
+  amenity    Amenity
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenity])
+  @@map("property_amenities")
+}
+
+model PropertyMedia {
+  id         Int    @id @default(autoincrement())
+  propertyId Int
+  type       MediaType
+  url        String
+  sortOrder  Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("property_media")
+}
+
+model PropertyAnalyticsDaily {
+  id            Int   @id @default(autoincrement())
+  propertyId    Int
+  date          DateTime
+  views         Int      @default(0)
+  saves         Int      @default(0)
+  whatsappClicks Int     @default(0)
+  phoneClicks   Int      @default(0)
+  messageLeads  Int      @default(0)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, date])
+  @@map("property_analytics_daily")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STUDENT ENGAGEMENT
+// ═══════════════════════════════════════════════════════════════════════════
+
+model SavedProperty {
+  studentId  Int
+  propertyId Int
+  createdAt  DateTime @default(now())
+
+  student  User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, propertyId])
+  @@map("saved_properties")
+}
+
+model PropertyLead {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  studentId  Int?
+  channel    LeadChannel
+  status     LeadStatus  @default(NEW)
+  guestName  String?
+  guestPhone String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  student  User?    @relation("StudentLeads", fields: [studentId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, status])
+  @@index([studentId])
+  @@map("property_leads")
+}
+
+model Booking {
+  id          Int        @id @default(autoincrement())
+  studentId   Int
+  propertyId  Int
+  status      BookingStatus @default(INQUIRY_SENT)
+  label       String?
+  roomsBooked Int?
+  scheduledAt DateTime?
+  note        String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  student  User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([propertyId])
+  @@map("bookings")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MESSAGING
+// ═══════════════════════════════════════════════════════════════════════════
+
+model MessageThread {
+  id         Int   @id @default(autoincrement())
+  propertyId Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  property     Property                   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  participants MessageThreadParticipant[]
+  messages     Message[]
+
+  @@index([propertyId])
+  @@map("message_threads")
+}
+
+model MessageThreadParticipant {
+  threadId        Int
+  userId          Int
+  lastReadAt      DateTime?
+  unreadCount     Int       @default(0)
+
+  thread MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([threadId, userId])
+  @@map("message_thread_participants")
+}
+
+model Message {
+  id        Int    @id @default(autoincrement())
+  threadId  Int
+  senderId  Int
+  body      String?
+  mediaUrl  String?
+  mediaType MediaType?
+  mediaFileName String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  thread MessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender User          @relation("MessageSender", fields: [senderId], references: [id])
+
+  @@index([threadId, createdAt])
+  @@map("messages")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// REVIEWS
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Review {
+  id              Int       @id @default(autoincrement())
+  propertyId      Int
+  studentId       Int
+  status          ReviewStatus @default(PENDING)
+  overallRating   Int          // 1-5
+  cleanliness     Int?
+  security        Int?
+  internetQuality Int?
+  facilities      Int?
+  location        Int?
+  valueForMoney   Int?
+  body            String
+  landlordReply   String?
+  landlordReplyAt DateTime?
+  flagged         Boolean      @default(false)
+  flagReason      String?
+  moderatedById   Int?
+  moderatedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  property Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  student  User           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  media    ReviewMedia[]
+
+  @@unique([propertyId, studentId])
+  @@index([propertyId, status])
+  @@index([status, flagged])
+  @@map("reviews")
+}
+
+model ReviewMedia {
+  id        Int    @id @default(autoincrement())
+  reviewId  Int
+  type      MediaType
+  url       String
+  createdAt DateTime  @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@map("review_media")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COMPLAINTS
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Complaint {
+  id            Int            @id @default(autoincrement())
+  refNo         String            @unique
+  propertyId    Int?
+  complainantId Int
+  landlordId    Int?
+  subject       String
+  description   String
+  type          ComplaintType
+  status        ComplaintStatus   @default(PENDING)
+  priority      ComplaintPriority @default(MEDIUM)
+  city          String?
+  resolvedAt    DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  property    Property?           @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  complainant User              @relation("ComplaintComplainant", fields: [complainantId], references: [id])
+  landlord    User?             @relation("ComplaintLandlord", fields: [landlordId], references: [id], onDelete: SetNull)
+  responses   ComplaintResponse[]
+  evidence    ComplaintEvidence[]
+
+  @@index([status, priority])
+  @@index([complainantId])
+  @@map("complaints")
+}
+
+model ComplaintEvidence {
+  id          Int    @id @default(autoincrement())
+  complaintId Int
+  type        MediaType
+  url         String
+  createdAt   DateTime  @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@map("complaint_evidence")
+}
+
+model ComplaintResponse {
+  id          Int   @id @default(autoincrement())
+  complaintId Int
+  authorId    Int
+  body        String
+  isInternal  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([complaintId])
+  @@map("complaint_responses")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// REFERRALS
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Referral {
+  id              Int   @id @default(autoincrement())
+  referrerId      Int
+  referredUserId  Int?  @unique
+  referredEmail   String?
+  code            String
+  signupCompleted Boolean  @default(false)
+  bookingCompleted Boolean @default(false)
+  creditPoints    Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  referrer     User  @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredUser User? @relation("ReferredUser", fields: [referredUserId], references: [id], onDelete: SetNull)
+
+  @@index([referrerId])
+  @@index([code])
+  @@map("referrals")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// JOBS (admin-managed opportunities)
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Job {
+  id           Int    @id @default(autoincrement())
+  title        String
+  company      String
+  description  String
+  requirements String?
+  jobType      JobType
+  city         String?
+  universityId Int?
+  stipend      String?
+  status       JobStatus @default(DRAFT)
+  deadline     DateTime?
+  createdById  Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  university   University?      @relation(fields: [universityId], references: [id])
+  applications JobApplication[]
+
+  @@index([status, deadline])
+  @@map("jobs")
+}
+
+model JobApplication {
+  id             Int               @id @default(autoincrement())
+  jobId          Int
+  studentId      Int?
+  applicantName  String
+  applicantEmail String
+  applicantPhone String?
+  status         ApplicationStatus @default(NEW)
+  coverNote      String?
+  resumeUrl      String?
+  appliedAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  job     Job   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  student User? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, applicantEmail])
+  @@index([jobId, status])
+  @@index([studentId])
+  @@map("job_applications")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STUDENT OPPORTUNITIES (admin-curated resources)
+// ═══════════════════════════════════════════════════════════════════════════
+
+enum OpportunityCategory {
+  FREE_COURSE
+  INTERNSHIP
+  STUDY_NOTES
+  SCHOLARSHIP
+  WORKSHOP
+  TOOL
+  GENERAL
+}
+
+enum OpportunityStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  ARCHIVED
+}
+
+enum OpportunitySubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model StudentOpportunity {
+  id            Int                 @id @default(autoincrement())
+  title         String
+  category      OpportunityCategory
+  summary       String
+  description   String
+  provider      String?
+  externalUrl   String?
+  attachmentUrl String?
+  coverImageUrl String?
+  tags          Json?
+  status        OpportunityStatus   @default(DRAFT)
+  isPinned      Boolean             @default(false)
+  startsAt      DateTime?
+  expiresAt     DateTime?
+  universityId  Int?
+  city          String?
+  viewCount     Int                 @default(0)
+  clickCount    Int                 @default(0)
+  downloadCount Int                 @default(0)
+  sortOrder     Int                 @default(0)
+  createdById   Int?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  university  University?             @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  saves       SavedOpportunity[]
+  submissions OpportunitySubmission[]
+
+  @@index([status, isPinned, expiresAt])
+  @@index([category, status])
+  @@map("student_opportunities")
+}
+
+model SavedOpportunity {
+  studentId     Int
+  opportunityId Int
+  createdAt     DateTime @default(now())
+
+  student     User               @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  opportunity StudentOpportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, opportunityId])
+  @@map("saved_opportunities")
+}
+
+model OpportunitySubmission {
+  id            Int                         @id @default(autoincrement())
+  studentId     Int
+  title         String
+  category      OpportunityCategory
+  summary       String
+  description   String
+  externalUrl   String?
+  status        OpportunitySubmissionStatus @default(PENDING)
+  adminNote     String?
+  opportunityId Int?
+  reviewedById  Int?
+  reviewedAt    DateTime?
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+
+  student     User                @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  opportunity StudentOpportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([studentId])
+  @@map("opportunity_submissions")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// COUPONS (admin-managed)
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Coupon {
+  id             Int       @id @default(autoincrement())
+  code           String       @unique
+  type           CouponType
+  discountValue  Decimal
+  status         CouponStatus @default(ACTIVE)
+  usageLimit     Int?
+  usedCount      Int          @default(0)
+  startsAt       DateTime
+  expiresAt      DateTime
+  createdById    Int?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  universities CouponUniversity[]
+  redemptions  CouponRedemption[]
+
+  @@index([status, expiresAt])
+  @@map("coupons")
+}
+
+model CouponUniversity {
+  couponId     Int
+  universityId Int
+
+  coupon     Coupon     @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@id([couponId, universityId])
+  @@map("coupon_universities")
+}
+
+model CouponRedemption {
+  id         Int   @id @default(autoincrement())
+  couponId   Int
+  userId     Int
+  propertyId Int?
+  redeemedAt DateTime @default(now())
+
+  coupon Coupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([couponId])
+  @@map("coupon_redemptions")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NOTIFICATIONS & ACTIVITY
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  title     String
+  body      String
+  channel   NotificationChannel @default(IN_APP)
+  href      String?
+  readAt    DateTime?
+  metadata  Json?
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id         Int   @id @default(autoincrement())
+  userId     Int?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BLOGS (admin-curated articles for student marketing site)
+// ═══════════════════════════════════════════════════════════════════════════
+
+enum BlogStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model Blog {
+  id              Int        @id @default(autoincrement())
+  title           String
+  slug            String     @unique
+  excerpt         String?
+  content         String
+  coverImageUrl   String?
+  category        String?
+  tags            Json?
+  status          BlogStatus @default(DRAFT)
+  isFeatured      Boolean    @default(false)
+  publishedAt     DateTime?
+  viewCount       Int        @default(0)
+
+  metaTitle       String?
+  metaDescription String?
+  metaKeywords    String?
+  ogTitle         String?
+  ogDescription   String?
+  structuredData  Json?
+  robotsIndex     Boolean    @default(true)
+  robotsFollow    Boolean    @default(true)
+
+  createdById     Int?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([status, isFeatured])
+  @@index([category, status])
+  @@map("blogs")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SEO — student Next.js app marketing pages only (edited via admin panel)
+// ═══════════════════════════════════════════════════════════════════════════
+
+model SeoPageMetadata {
+  id                   Int      @id @default(autoincrement())
+  pagePath             String   @unique
+  metaTitle            String
+  metaDescription      String
+  metaKeywords         String?
+  canonicalUrl         String?
+  ogTitle              String?
+  ogDescription        String?
+  ogImage              String?
+  ogType               String?  @default("website")
+  twitterCard          String?  @default("summary_large_image")
+  twitterTitle         String?
+  twitterDescription   String?
+  twitterImage         String?
+  schemaType           String?
+  structuredData       Json?
+  breadcrumbJson       Json?
+  robotsIndex          Boolean  @default(true)
+  robotsFollow         Boolean  @default(true)
+  robotsNoArchive      Boolean  @default(false)
+  robotsNoSnippet      Boolean  @default(false)
+  robotsMaxSnippet     String?
+  robotsMaxImagePreview String?
+  robotsMaxVideoPreview String?
+  isActive             Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([isActive])
+  @@map("seo_page_metadata")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PUBLIC SITE INQUIRIES (contact form, program applications)
+// ═══════════════════════════════════════════════════════════════════════════
+
+enum SiteInquiryType {
+  CONTACT
+  PROGRAM_APPLICATION
+}
+
+enum SiteInquiryStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+model SiteInquiry {
+  id           Int               @id @default(autoincrement())
+  type         SiteInquiryType
+  status       SiteInquiryStatus @default(NEW)
+  name         String
+  email        String
+  phone        String?
+  subject      String?
+  message      String
+  programTitle String?
+  userType     String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([type, status, createdAt])
+  @@map("site_inquiries")
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LANDLORD LEDGER (platform billing)
+// ═══════════════════════════════════════════════════════════════════════════
+
+model LandlordLedger {
+  id            Int      @id @default(autoincrement())
+  landlordId    Int      @unique
+  agreedAmount  Decimal
+  nextDueDate   DateTime
+  lastPaidAt    DateTime?
+  isActive      Boolean  @default(true)
+  notes         String?
+  createdById   Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  landlord  User @relation("LandlordLedgerAccount", fields: [landlordId], references: [id], onDelete: Cascade)
+  createdBy User @relation("LandlordLedgerCreatedBy", fields: [createdById], references: [id])
+  payments  LandlordLedgerPayment[]
+  reminders LandlordLedgerReminder[]
+  paymentProofs LandlordLedgerPaymentProof[]
+
+  @@index([nextDueDate, isActive])
+  @@map("landlord_ledgers")
+}
+
+model LandlordLedgerPayment {
+  id             Int      @id @default(autoincrement())
+  ledgerId       Int
+  amount         Decimal
+  paidAt         DateTime
+  periodDueDate  DateTime
+  recordedById   Int
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  ledger     LandlordLedger @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  recordedBy User           @relation("LedgerPaymentRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([ledgerId, paidAt])
+  @@index([periodDueDate])
+  @@map("landlord_ledger_payments")
+}
+
+model LandlordLedgerReminder {
+  id        Int      @id @default(autoincrement())
+  ledgerId  Int
+  dueDate   DateTime
+  sentAt    DateTime @default(now())
+
+  ledger LandlordLedger @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+
+  @@unique([ledgerId, dueDate])
+  @@map("landlord_ledger_reminders")
+}
+
+enum LedgerPaymentProofStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model LandlordLedgerPaymentProof {
+  id            Int                      @id @default(autoincrement())
+  ledgerId      Int
+  landlordId    Int
+  periodDueDate DateTime
+  proofUrl      String
+  fileName      String?
+  status        LedgerPaymentProofStatus @default(PENDING)
+  submittedAt   DateTime                 @default(now())
+  reviewedAt    DateTime?
+  reviewedById  Int?
+  reviewNotes   String?
+
+  ledger     LandlordLedger @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  landlord   User           @relation("LedgerProofSubmittedBy", fields: [landlordId], references: [id], onDelete: Cascade)
+  reviewedBy User?          @relation("LedgerProofReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([ledgerId, periodDueDate])
+  @@index([landlordId, status])
+  @@map("landlord_ledger_payment_proofs")
+}
+
+// Raw WhatsApp Business dump — hostel-day voice notes, stored locally and linked by hostel.
+model WhatsappRecording {
+  id           Int      @id @default(autoincrement())
+  capturedDate String
+  waSeq        Int
+  audioName    String   @unique
+  audioPath    String
+  sourcePath   String
+  byteSize     Int      @default(0)
+  hostelSlug   String?
+  createdAt    DateTime @default(now())
+
+  media WhatsappRecordingMedia[]
+
+  @@index([capturedDate])
+  @@map("whatsapp_recordings")
+}
+
+model WhatsappRecordingMedia {
+  id          Int    @id @default(autoincrement())
+  recordingId Int
+  waSeq       Int    @default(0)
+  fileName    String
+  kind        String
+  mediaPath   String
+  sourcePath  String
+  byteSize    Int    @default(0)
+
+  recording WhatsappRecording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@unique([recordingId, fileName])
+  @@index([recordingId])
+  @@map("whatsapp_recording_media")
+}
+
+model WhatsappHostel {
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique
+  name          String
+  city          String?
+  address       String?
+  phone         String?
+  email         String?
+  website       String?
+  documentDate  String?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  rooms WhatsappHostelRoom[]
+  media WhatsappHostelMedia[]
+
+  @@map("whatsapp_hostels")
+}
+
+model WhatsappHostelRoom {
+  id               Int     @id @default(autoincrement())
+  hostelId         Int
+  label            String
+  beds             Int
+  bathType         String?
+  monthlyRent      Int
+  securityDeposit  Int?
+  admissionFee     Int?
+
+  hostel WhatsappHostel @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+
+  @@index([hostelId])
+  @@map("whatsapp_hostel_rooms")
+}
+
+model WhatsappHostelMedia {
+  id         Int    @id @default(autoincrement())
+  hostelId   Int
+  capturedDate String?
+  waSeq      Int    @default(0)
+  fileName   String
+  kind       String
+  mediaPath  String
+  sourcePath String
+  byteSize   Int    @default(0)
+
+  hostel WhatsappHostel @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+
+  @@unique([hostelId, fileName])
+  @@index([hostelId])
+  @@map("whatsapp_hostel_media")
+}

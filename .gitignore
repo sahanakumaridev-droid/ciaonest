@@ -1,0 +1,39 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+.next/
+out/
+build/
+coverage/
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.pem
+*.key
+
+# Databases, uploads, and production data dumps
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+Backend APIs/scripts/_prod-sync-export/
+
+# Credential exports — keep these off GitHub
+student-logins.txt
+*Credentials*
+*credentials*
+landlord-logins*
+*Landlord-Accounts*
+**/student-credentials.csv
+
+# Archives and local tool state
+*.zip
+.vercel/
+.DS_Store
+*.log
+.idea/
+.vscode/
